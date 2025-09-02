@@ -1,0 +1,82 @@
+package repositroy
+
+import (
+	"database/sql"
+	"fmt"
+	"library-api/entities"
+	"library-api/internal/dto"
+)
+
+type Repository struct {
+	DB *sql.DB
+}
+
+func (r *Repository) FetchAllBooks() ([]dto.Book, error) {
+	sql := `
+		select id, title, description, quantity, cover
+		from books;`
+
+	rows, err := r.DB.Query(sql)
+	if err != nil {
+		fmt.Println("eror di query")
+		return nil, err
+	}
+
+	var sliceOfBooks []dto.Book
+	for rows.Next() {
+		var book dto.Book
+
+		err := rows.Scan(&book.Id, &book.Title, &book.Description, &book.Quantity, &book.Cover)
+		if err != nil {
+
+			return nil, err
+		}
+
+		sliceOfBooks = append(sliceOfBooks, book)
+	}
+	return sliceOfBooks, nil
+}
+
+func (r *Repository) SelectAllBooksByTitle(queryTitle string) ([]entities.Book, error) {
+	fmt.Println("masuk ke repo search")
+	sql := `
+		select *
+		from books b 
+		where title = $1;`
+
+	// searchQuery := "%" + queryTitle + "%"
+	rows, errQuery := r.DB.Query(sql, queryTitle)
+	if errQuery != nil {
+		fmt.Println(errQuery, "error di query")
+		return nil, errQuery
+	}
+
+	var sliceOfBooksBySearch []entities.Book
+	for rows.Next() {
+		var perBook entities.Book
+		err := rows.Scan(&perBook.Id, &perBook.Title, &perBook.Description, &perBook.Quantity, &perBook.Cover, &perBook.Created_At, &perBook.Updated_At, &perBook.Deleted_At)
+		if err != nil {
+			fmt.Println(err, "error scan")
+			return nil, err
+		}
+
+		sliceOfBooksBySearch = append(sliceOfBooksBySearch, perBook)
+	}
+	return sliceOfBooksBySearch, nil
+}
+
+func (r *Repository) InsertBook(title, description, cover string, quantity int) (dto.ResCreateBook, error) {
+
+	sql := `
+		insert into books(title,description,quantity,cover,created_at , updated_at)
+		values 
+		($1, $2, $3,$4, now(), now());`
+
+	_, err := r.DB.Exec(sql, title, description, quantity, cover)
+	if err != nil {
+		fmt.Println(err)
+		return dto.ResCreateBook{Message: err.Error()}, err
+	}
+
+	return dto.ResCreateBook{Message: "success create book"}, nil
+}
