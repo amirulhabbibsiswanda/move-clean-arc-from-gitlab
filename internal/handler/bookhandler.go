@@ -14,6 +14,10 @@ type BookHandler struct {
 	Usecase interfaces.UsecaseInterface
 }
 
+func NewBookHandler(usecase interfaces.UsecaseInterface) *BookHandler {
+	return &BookHandler{Usecase: usecase}
+}
+
 func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
 	queryTitle := c.Query("title")
 	// fmt.Println(queryTitle, "<<<")

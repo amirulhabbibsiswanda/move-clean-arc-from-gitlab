@@ -12,6 +12,10 @@ type Usecase struct {
 	Repository interfaces.RepositoryInterface
 }
 
+func NewBookUsecase(repo interfaces.RepositoryInterface) *Usecase {
+	return &Usecase{Repository: repo}
+}
+
 func (u *Usecase) GetAllBooks() ([]dto.Book, error) {
 	// fmt.Println("masuk usecase")
 

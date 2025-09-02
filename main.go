@@ -21,10 +21,12 @@ func main() {
 		log.Fatal(err)
 		return
 	}
-
-	repo := &repositroy.Repository{DB: db}
-	usecase := &usecases.Usecase{Repository: repo}
-	handler := &handler.BookHandler{Usecase: usecase}
+	//
+	repo := repositroy.NewBookRepository(db)
+	// usecase := &usecases.Usecase{Repository: repo}
+	usecase := usecases.NewBookUsecase(repo)
+	// handler := &handler.BookHandler{Usecase: usecase}
+	handler := handler.NewBookHandler(usecase)
 
 	route := gin.Default()
 	routes.BookRouter(route, handler)

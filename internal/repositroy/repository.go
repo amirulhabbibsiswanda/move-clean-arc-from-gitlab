@@ -11,6 +11,9 @@ type Repository struct {
 	DB *sql.DB
 }
 
+func NewBookRepository(db *sql.DB) *Repository {
+	return &Repository{DB: db}
+}
 func (r *Repository) FetchAllBooks() ([]dto.Book, error) {
 	sql := `
 		select id, title, description, quantity, cover
