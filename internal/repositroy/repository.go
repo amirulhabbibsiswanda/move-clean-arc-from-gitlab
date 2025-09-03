@@ -14,10 +14,12 @@ type Repository struct {
 func NewBookRepository(db *sql.DB) *Repository {
 	return &Repository{DB: db}
 }
-func (r *Repository) FetchAllBooks() ([]dto.Book, error) {
+func (r *Repository) FetchAllBooks() ([]entities.Book, error) {
 	sql := `
-		select id, title, description, quantity, cover
-		from books;`
+		select b.id,b.title,b.description,b.quantity,b.cover,b.created_at,b.updated_at,b.deleted_at,a.id,a.name,a.created_at,a.updated_at
+			from books b
+			join authors a 
+			on b.author_id = a.id;`
 
 	rows, err := r.DB.Query(sql)
 	if err != nil {
@@ -25,11 +27,11 @@ func (r *Repository) FetchAllBooks() ([]dto.Book, error) {
 		return nil, err
 	}
 
-	var sliceOfBooks []dto.Book
+	var sliceOfBooks []entities.Book
 	for rows.Next() {
-		var book dto.Book
+		var book entities.Book
 
-		err := rows.Scan(&book.Id, &book.Title, &book.Description, &book.Quantity, &book.Cover)
+		err := rows.Scan(&book.Id, &book.Title, &book.Description, &book.Quantity, &book.Cover, &book.Created_At, &book.Updated_At, &book.Deleted_At, &book.Author.Id, &book.Author.Name, &book.Author.CreatedAt, &book.Author.UpdatedAt)
 		if err != nil {
 
 			return nil, err
@@ -43,9 +45,11 @@ func (r *Repository) FetchAllBooks() ([]dto.Book, error) {
 func (r *Repository) SelectAllBooksByTitle(queryTitle string) ([]entities.Book, error) {
 	fmt.Println("masuk ke repo search")
 	sql := `
-		select *
-		from books b 
-		where title = $1;`
+		select b.id,b.title,b.description,b.quantity,b.cover,b.created_at,b.updated_at,b.deleted_at,a.id,a.name,a.created_at,a.updated_at
+			from books b
+			join authors a 
+			on b.author_id = a.id
+			where b.title = $1;`
 
 	// searchQuery := "%" + queryTitle + "%"
 	rows, errQuery := r.DB.Query(sql, queryTitle)
@@ -57,7 +61,7 @@ func (r *Repository) SelectAllBooksByTitle(queryTitle string) ([]entities.Book, 
 	var sliceOfBooksBySearch []entities.Book
 	for rows.Next() {
 		var perBook entities.Book
-		err := rows.Scan(&perBook.Id, &perBook.Title, &perBook.Description, &perBook.Quantity, &perBook.Cover, &perBook.Created_At, &perBook.Updated_At, &perBook.Deleted_At)
+		err := rows.Scan(&perBook.Id, &perBook.Title, &perBook.Description, &perBook.Quantity, &perBook.Cover, &perBook.Created_At, &perBook.Updated_At, &perBook.Deleted_At, &perBook.Author.Id, &perBook.Author.Name, &perBook.Author.CreatedAt, &perBook.Author.UpdatedAt)
 		if err != nil {
 			fmt.Println(err, "error scan")
 			return nil, err
@@ -68,18 +72,47 @@ func (r *Repository) SelectAllBooksByTitle(queryTitle string) ([]entities.Book, 
 	return sliceOfBooksBySearch, nil
 }
 
-func (r *Repository) InsertBook(title, description, cover string, quantity int) (dto.ResCreateBook, error) {
+func (r *Repository) InsertBook(title, description, cover string, quantity, authorId int) (dto.ResCreateBook, error) {
 
 	sql := `
-		insert into books(title,description,quantity,cover,created_at , updated_at)
+		insert into books(title,description,quantity,cover,created_at , updated_at,author_id)
 		values 
-		($1, $2, $3,$4, now(), now());`
+		($1, $2, $3,$4, now(), now(), $5);`
 
-	_, err := r.DB.Exec(sql, title, description, quantity, cover)
+	_, err := r.DB.Exec(sql, title, description, quantity, cover, authorId)
 	if err != nil {
 		fmt.Println(err)
 		return dto.ResCreateBook{Message: err.Error()}, err
 	}
 
 	return dto.ResCreateBook{Message: "success create book"}, nil
+}
+
+func (r *Repository) InsertBorrowBook(userId, bookId int, bookName string) (entities.UserBorrowBook, error) {
+
+	sql := `
+			insert into borrow_books (user_id, book_id, created_at, updated_at)
+			values
+			($1,$2, now(), now());`
+
+	result, err := r.DB.Exec(sql, userId, bookId)
+	if err != nil {
+		fmt.Println(err)
+		return entities.UserBorrowBook{}, err
+	}
+	fmt.Println(&result, "ini result exec di repository")
+
+	sqlQuantity := `
+					update books
+					set quantity = quantity -1
+					where id = $1;`
+
+	resultQueryQuantity, errSqlQuantity := r.DB.Exec(sqlQuantity, bookId)
+	if errSqlQuantity != nil {
+		fmt.Println(&errSqlQuantity, "ini error di sql quantity")
+		return entities.UserBorrowBook{}, errSqlQuantity
+	}
+	fmt.Println(resultQueryQuantity, "ini result query quantity")
+
+	return entities.UserBorrowBook{UserId: userId, BookId: bookId, BookName: bookName}, nil
 }

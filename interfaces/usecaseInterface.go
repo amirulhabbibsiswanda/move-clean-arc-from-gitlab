@@ -6,7 +6,8 @@ import (
 )
 
 type UsecaseInterface interface {
-	GetAllBooks() ([]dto.Book, error)
+	GetAllBooks() ([]entities.Book, error)
 	GetAllBooksByTitle(queryTitle string) ([]entities.Book, error)
-	CreateBook(title, description, cover string, quantity int) (dto.ResCreateBook, error)
+	CreateBook(title, description, cover string, quantity, authorId int) (dto.ResCreateBook, error)
+	BorrowBook(userId int, bookName string) (entities.UserBorrowBook, error)
 }
