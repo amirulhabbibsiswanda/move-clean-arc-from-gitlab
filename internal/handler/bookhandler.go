@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"library-api/entities"
 	"library-api/interfaces"
 	"library-api/internal/dto"
 	"net/http"
@@ -25,7 +26,8 @@ func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
 		booksEntities, err := h.Usecase.GetAllBooksByTitle(queryTitle)
 		if err != nil {
 			fmt.Println(err, "error dari usecase")
-			c.JSON(http.StatusInternalServerError, err)
+			// c.JSON(http.StatusInternalServerError, err)
+			c.Error(err)
 			return
 		}
 
@@ -50,6 +52,7 @@ func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
 	books, err := h.Usecase.GetAllBooks()
 	if err != nil {
 		fmt.Println(err, "error di handler")
+		c.Error(err)
 		return
 	}
 
@@ -83,19 +86,32 @@ func (h *BookHandler) HandleCreateBook(c *gin.Context) {
 	err := c.ShouldBindBodyWith(&reqBody, binding.JSON)
 	if err != nil {
 		fmt.Println(err)
-		c.JSON(http.StatusBadRequest, dto.ResCreateBook{Message: err.Error()})
+		// c.JSON(http.StatusBadRequest, dto.ResCreateBook{Message: err.Error()})
+		c.Error(err)
 		return
 	}
 	// fmt.Println(*reqBody.Quantity, reqBody.Title, "=<<<=")
-	response, errCreateBook := h.Usecase.CreateBook(reqBody.Title, reqBody.Description, reqBody.Cover, *reqBody.Quantity, reqBody.AuthorId)
+	result, errCreateBook := h.Usecase.CreateBook(reqBody.Title, reqBody.Description, reqBody.Cover, *reqBody.Quantity, reqBody.AuthorId)
 	if errCreateBook != nil {
 		fmt.Println(errCreateBook)
-		c.JSON(http.StatusBadRequest, response)
+		// c.JSON(http.StatusBadRequest, response)
+		c.Error(errCreateBook)
 		return
 	}
 
+	var response = dto.ResCreateBook{
+		Message: "success create boo",
+		Book: dto.ResBook{
+			Id:          result.Id,
+			Title:       result.Title,
+			Description: result.Description,
+			Quantity:    result.Quantity,
+			Cover:       result.Cover,
+		},
+	}
+
 	// fmt.Println(response)
-	c.JSON(http.StatusCreated, dto.ResCreateBook{Message: "success create book", Book: dto.ReqCreateBook{Title: reqBody.Title, Description: reqBody.Description, Quantity: reqBody.Quantity, Cover: reqBody.Cover}})
+	c.JSON(http.StatusCreated, response)
 }
 
 func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
@@ -104,16 +120,24 @@ func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 	var reqBody dto.ReqBorrowBook
 	if err := c.ShouldBind(&reqBody); err != nil {
 		fmt.Println(err, "error bind")
+		c.Error(err)
 		return
 	}
 	// fmt.Println(reqBody)
 	resBorrowBook, errUsecase := h.Usecase.BorrowBook(reqBody.UserId, reqBody.BookName)
 	if errUsecase != nil {
 		fmt.Println(errUsecase, "error di handler dari usecase")
-		c.JSON(http.StatusBadRequest, dto.ResBorrowBook{Message: errUsecase.Error()})
+		// c.JSON(http.StatusBadRequest, dto.ResBorrowBook{Message: errUsecase.Error()})
+		c.Error(errUsecase)
 		return
 	}
 	fmt.Println(resBorrowBook, "ini di handler, ketika berhasil borrow")
 
-	c.JSON(http.StatusCreated, dto.ResBorrowBook{Message: "success borrow book", BorrowRecord: resBorrowBook})
+	var responseBorrow = dto.ResBorrowBook{
+		Message: "success borrow book",
+		BorrowRecord: entities.UserBorrowBook{
+			BookName: resBorrowBook.BookName,
+		}}
+	// c.JSON(http.StatusCreated, dto.ResBorrowBook{Message: "success borrow book", BorrowRecord: resBorrowBook})
+	c.JSON(http.StatusCreated, responseBorrow)
 }

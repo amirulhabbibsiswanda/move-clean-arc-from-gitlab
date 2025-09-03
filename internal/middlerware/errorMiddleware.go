@@ -1,0 +1,44 @@
+package middlerware
+
+import (
+	"errors"
+	"library-api/internal/apperror"
+	"library-api/internal/dto"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
+)
+
+func ErrorMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Next()
+
+		if len(c.Errors) == 0 {
+			return
+		}
+
+		err := c.Errors.Last().Err
+
+		var ve validator.ValidationErrors
+		if errors.As(err, &ve) {
+			validationErrors := make([]dto.ValidationErrorDetail, 0)
+			for _, fe := range ve {
+				validationErrors = append(validationErrors, dto.ValidationErrorDetail{
+					Field:   fe.Field(),
+					Message: "failed on the '" + fe.Tag() + "' tag",
+				})
+			}
+			c.JSON(http.StatusBadRequest, dto.ErrorResponse{Message: validationErrors})
+			return
+		}
+
+		var ce *apperror.CustomError
+		if errors.As(err, &ce) {
+			c.JSON(ce.StatusCode, dto.ErrorResponse{Message: ce.Message})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Message: "An unexpected internal server error occurred"})
+	}
+}

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"library-api/internal/handler"
+	"library-api/internal/middlerware"
 	"library-api/internal/repositroy"
 	"library-api/internal/routes"
 	"library-api/pkg"
@@ -29,6 +30,7 @@ func main() {
 	handler := handler.NewBookHandler(usecase)
 
 	route := gin.Default()
+	route.Use(middlerware.ErrorMiddleware())
 	routes.BookRouter(route, handler)
 
 	// ginServer := http.Server{}

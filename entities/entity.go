@@ -22,7 +22,5 @@ type Author struct {
 }
 
 type UserBorrowBook struct {
-	UserId   int    `json:"user_id"`
-	BookId   int    `json:"book_id"`
 	BookName string `json:"book_name"`
 }

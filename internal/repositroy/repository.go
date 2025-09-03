@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"fmt"
 	"library-api/entities"
-	"library-api/internal/dto"
 )
 
 type Repository struct {
@@ -72,20 +71,37 @@ func (r *Repository) SelectAllBooksByTitle(queryTitle string) ([]entities.Book, 
 	return sliceOfBooksBySearch, nil
 }
 
-func (r *Repository) InsertBook(title, description, cover string, quantity, authorId int) (dto.ResCreateBook, error) {
+func (r *Repository) InsertBook(title, description, cover string, quantity, authorId int) (entities.Book, error) {
 
 	sql := `
-		insert into books(title,description,quantity,cover,created_at , updated_at,author_id)
-		values 
-		($1, $2, $3,$4, now(), now(), $5);`
+        insert into books(title, description, quantity, cover, created_at, updated_at, author_id)
+        values 
+        ($1, $2, $3, $4, now(), now(), $5)
+        RETURNING id, title, description, quantity, cover, created_at, updated_at, author_id;`
 
-	_, err := r.DB.Exec(sql, title, description, quantity, cover, authorId)
+	var createdBook entities.Book
+	err := r.DB.QueryRow(
+		sql,
+		title,
+		description,
+		quantity,
+		cover,
+		authorId,
+	).Scan(
+		&createdBook.Id,
+		&createdBook.Title,
+		&createdBook.Description,
+		&createdBook.Quantity,
+		&createdBook.Cover,
+		&createdBook.Created_At,
+		&createdBook.Updated_At,
+		&createdBook.Author.Id,
+	)
 	if err != nil {
-		fmt.Println(err)
-		return dto.ResCreateBook{Message: err.Error()}, err
+		fmt.Println(err, "error di insert book repo")
+		return entities.Book{}, err
 	}
-
-	return dto.ResCreateBook{Message: "success create book"}, nil
+	return createdBook, nil
 }
 
 func (r *Repository) InsertBorrowBook(userId, bookId int, bookName string) (entities.UserBorrowBook, error) {
@@ -104,7 +120,7 @@ func (r *Repository) InsertBorrowBook(userId, bookId int, bookName string) (enti
 
 	sqlQuantity := `
 					update books
-					set quantity = quantity -1
+					set quantity = quantity -1, updated_at = now()
 					where id = $1;`
 
 	resultQueryQuantity, errSqlQuantity := r.DB.Exec(sqlQuantity, bookId)
@@ -114,5 +130,5 @@ func (r *Repository) InsertBorrowBook(userId, bookId int, bookName string) (enti
 	}
 	fmt.Println(resultQueryQuantity, "ini result query quantity")
 
-	return entities.UserBorrowBook{UserId: userId, BookId: bookId, BookName: bookName}, nil
+	return entities.UserBorrowBook{BookName: bookName}, nil
 }

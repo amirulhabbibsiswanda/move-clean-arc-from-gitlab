@@ -19,9 +19,16 @@ type ReqCreateBook struct {
 	AuthorId    int    `json:"author_id,omitempty" binding:"required"`
 }
 
+type ResBook struct {
+	Id          int    `json:"id,omitempty"`
+	Title       string `json:"title,omitempty"`
+	Description string `json:"description,omitempty"`
+	Quantity    int    `json:"quantity,omitempty"`
+	Cover       string `json:"cover,omitempty"`
+}
 type ResCreateBook struct {
-	Message string        `json:"message"`
-	Book    ReqCreateBook `json:"book"`
+	Message string  `json:"message"`
+	Book    ResBook `json:"book"`
 }
 
 type ReqBorrowBook struct {
@@ -31,5 +38,14 @@ type ReqBorrowBook struct {
 
 type ResBorrowBook struct {
 	Message      string                  `json:"message"`
-	BorrowRecord entities.UserBorrowBook `json:"borrow_record,omitempty"`
+	BorrowRecord entities.UserBorrowBook `json:"borrow_record"`
+}
+
+type ErrorResponse struct {
+	Message any `json:"message"`
+}
+
+type ValidationErrorDetail struct {
+	Field   string `json:"field"`
+	Message string `json:"message"`
 }
