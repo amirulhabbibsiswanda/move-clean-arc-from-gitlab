@@ -24,3 +24,13 @@ type Author struct {
 type UserBorrowBook struct {
 	BookName string `json:"book_name"`
 }
+
+type User struct {
+	Id       int    `json:"id"`
+	Name     string `json:"name"`
+	Password string `json:"-"`
+}
+
+type Token struct {
+	Token string `json:"token"`
+}

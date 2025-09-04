@@ -27,15 +27,20 @@ func main() {
 	// usecase := &usecases.Usecase{Repository: repo}
 	usecase := usecases.NewBookUsecase(repo)
 	// handler := &handler.BookHandler{Usecase: usecase}
-	handler := handler.NewBookHandler(usecase)
+	handle := handler.NewBookHandler(usecase)
 
-	route := gin.Default()
-	route.Use(middlerware.ErrorMiddleware())
-	routes.BookRouter(route, handler)
+	userRepo := repositroy.NewUserRepository(db)
+	userUsecase := usecases.NewUserUsecase(userRepo)
+	userHandler := handler.NewUserHandler(userUsecase)
+
+	router := gin.Default()
+	router.Use(middlerware.ErrorMiddleware())
+	routes.BookRouter(router, handle)
+	routes.UserRouter(router, userHandler)
 
 	// ginServer := http.Server{}
 	// ginServer.listenAndServe()
-	errRun := route.Run()
+	errRun := router.Run()
 	fmt.Println("server is running")
 	if errRun != nil {
 		fmt.Print("error running server")
