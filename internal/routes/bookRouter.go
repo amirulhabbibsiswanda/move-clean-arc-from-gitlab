@@ -13,6 +13,7 @@ func BookRouter(r *gin.Engine, h *handler.BookHandler) {
 		bookRouter.GET("/", h.HandleGetAllBooks)
 		bookRouter.POST("/", h.HandleCreateBook)
 		bookRouter.POST("/users", h.HandleBorrowBook)
+		bookRouter.DELETE("/users", h.HandleBookReturning)
 
 	}
 }

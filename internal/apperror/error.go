@@ -17,8 +17,9 @@ func New(statusCode int, message string) *CustomError {
 }
 
 var (
-	ErrBookNotFound      = New(404, "book not found")
-	ErrBookAlreadyExists = New(400, "book with this title already exists")
-	ErrBookOutOfStock    = New(400, "book is out of stock")
-	ErrInternalServer    = New(500, "an internal server error has occurred")
+	ErrBookNotFound           = New(404, "book not found")
+	ErrBookAlreadyExists      = New(400, "book with this title already exists")
+	ErrBookOutOfStock         = New(400, "book is out of stock")
+	ErrInternalServer         = New(500, "an internal server error has occurred")
+	ErrUserDidntBorrowTheBook = New(400, "you did not borrow book with this title")
 )

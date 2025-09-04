@@ -58,3 +58,20 @@ func (u *Usecase) BorrowBook(userId int, bookName string) (entities.UserBorrowBo
 	return u.Repository.InsertBorrowBook(userId, findBookByTitle[0].Id, findBookByTitle[0].Title)
 
 }
+
+func (u *Usecase) ReturnBook(userId int, bookName string) (entities.UserBorrowBook, error) {
+	// fmt.Println(userId, bookName)
+	findBookByTitle, _ := u.Repository.SelectAllBooksByTitle(bookName)
+	// fmt.Println(len(findBookByTitle), "=== len findbook before create")
+	if len(findBookByTitle) < 1 {
+		// return dto.ResCreateBook{Message: "book already exists"}, errors.New("book already exists")
+		return entities.UserBorrowBook{}, apperror.ErrBookNotFound
+	}
+
+	res, err := u.Repository.DeleteBorrowBook(userId, findBookByTitle[0].Id, bookName)
+	if err != nil {
+		return entities.UserBorrowBook{}, apperror.ErrUserDidntBorrowTheBook
+	}
+
+	return res, nil
+}

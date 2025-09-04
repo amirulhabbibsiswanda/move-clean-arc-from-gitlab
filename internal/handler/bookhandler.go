@@ -141,3 +141,24 @@ func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 	// c.JSON(http.StatusCreated, dto.ResBorrowBook{Message: "success borrow book", BorrowRecord: resBorrowBook})
 	c.JSON(http.StatusCreated, responseBorrow)
 }
+
+func (h *BookHandler) HandleBookReturning(c *gin.Context) {
+	// fmt.Println("book returning")
+	var reqBodyReturnBook dto.ReqBorrowBook
+	errBindJson := c.ShouldBind(&reqBodyReturnBook)
+	if errBindJson != nil {
+		fmt.Println(errBindJson)
+		c.Error(errBindJson)
+		return
+	}
+	// fmt.Println(reqBodyReturnBook)
+	res, err := h.Usecase.ReturnBook(reqBodyReturnBook.UserId, reqBodyReturnBook.BookName)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusAccepted, dto.ResBorrowBook{
+		Message:      "success return book",
+		BorrowRecord: res,
+	})
+}

@@ -132,3 +132,26 @@ func (r *Repository) InsertBorrowBook(userId, bookId int, bookName string) (enti
 
 	return entities.UserBorrowBook{BookName: bookName}, nil
 }
+
+func (r *Repository) DeleteBorrowBook(userId, bookId int, bookName string) (entities.UserBorrowBook, error) {
+
+	sqlQueryRow := `
+					select id
+					from borrow_books
+					where user_id = $1 and book_id = $2;`
+
+	var findBorrowBookId int
+	err := r.DB.QueryRow(sqlQueryRow, userId, bookId).Scan(&findBorrowBookId)
+	if err != nil {
+		return entities.UserBorrowBook{}, err
+	}
+
+	sqlUpdateDeletedAt := `
+							update borrow_books
+							set deleted_at = now()
+							where user_id =$1 and book_id = $2;`
+	// fmt.Println(findBorrowBookId, "----")
+	r.DB.Exec(sqlUpdateDeletedAt, userId, bookId)
+
+	return entities.UserBorrowBook{BookName: bookName}, nil
+}
