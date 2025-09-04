@@ -11,7 +11,7 @@ import (
 )
 
 func ErrorMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) { //isolated per request
+	return func(c *gin.Context) { //gin.Context is isolated per request
 		c.Next()
 
 		if len(c.Errors) == 0 {
