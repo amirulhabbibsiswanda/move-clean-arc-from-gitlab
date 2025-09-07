@@ -4,6 +4,9 @@ import (
 	"database/sql"
 	"fmt"
 	"library-api/entities"
+	"library-api/internal/apperror"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 type UserRepository struct {
@@ -50,4 +53,28 @@ func (ur *UserRepository) InsertUser(name, password string) (entities.User, erro
 
 	// fmt.Println(user)
 	return user, nil
+}
+
+func (ur *UserRepository) LoginAndCompare(name, password string) (entities.User, error) {
+	// fmt.Println(name, password, "di repo")
+	sqlQueryRow := `
+					select id, name,password
+					from users
+					where name = $1;`
+	var findUser entities.User
+	err := ur.DB.QueryRow(sqlQueryRow, name).Scan(&findUser.Id, &findUser.Name, &findUser.Password)
+	if err != nil {
+		// fmt.Println(err)
+		// fmt.Println("masuk sini?======")
+		return entities.User{}, apperror.ErrInvalidNameOrPassword
+	}
+	// fmt.Println(findUser, "hasil query row di repo")
+	errCompare := bcrypt.CompareHashAndPassword([]byte(findUser.Password), []byte(password))
+	if errCompare != nil {
+		fmt.Println(errCompare, "<<<< err compare di repo")
+		return entities.User{}, apperror.ErrInvalidNameOrPassword
+	}
+
+	// di step ini, password sudah cocok
+	return entities.User{Id: findUser.Id, Name: findUser.Name}, nil
 }

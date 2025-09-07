@@ -2,6 +2,7 @@ package routes
 
 import (
 	"library-api/internal/handler"
+	"library-api/internal/middlerware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,8 +13,17 @@ func BookRouter(r *gin.Engine, h *handler.BookHandler) {
 	{
 		bookRouter.GET("/", h.HandleGetAllBooks)
 		bookRouter.POST("/", h.HandleCreateBook)
-		bookRouter.POST("/users", h.HandleBorrowBook)
-		bookRouter.DELETE("/users", h.HandleBookReturning)
+		// bookRouter.POST("/users", h.HandleBorrowBook)
+		// bookRouter.DELETE("/users", h.HandleBookReturning)
 
 	}
+
+	protectedBookRouter := r.Group("/books")
+	protectedBookRouter.Use(middlerware.AuthMiddleware())
+	{
+		protectedBookRouter.POST("/users", h.HandleBorrowBook)
+		protectedBookRouter.DELETE("/users", h.HandleBookReturning)
+
+	}
+
 }

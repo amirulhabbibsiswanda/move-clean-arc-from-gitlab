@@ -18,6 +18,6 @@ type ReqLogin struct {
 }
 
 type ResLogin struct {
-	Message     string         `json:"message"`
-	AccessToken entities.Token `json:"access_token"`
+	Message     string `json:"message"`
+	AccessToken string `json:"access_token"`
 }

@@ -41,12 +41,22 @@ func (uh *UserHandler) HandleRegisterUser(c *gin.Context) {
 
 func (uh *UserHandler) HandleLoginUser(c *gin.Context) {
 	var reqBodyLogin dto.ReqLogin
-	c.ShouldBind(&reqBodyLogin)
+	errBind := c.ShouldBind(&reqBodyLogin)
+	if errBind != nil {
+		fmt.Println(errBind, "<<<err bind di handler")
+		c.Error(errBind)
+		return
+	}
 
 	res, err := uh.Usecase.LoginUser(reqBodyLogin.Name, reqBodyLogin.Password)
 	if err != nil {
-		fmt.Print(err)
+		fmt.Println(err, "<<< err dari usecase di handler")
+		c.Error(err)
 		return
 	}
-	fmt.Println(res)
+	// fmt.Println(res, "<<res login di handler")
+	c.JSON(http.StatusOK, dto.ResLogin{
+		Message:     "login success",
+		AccessToken: res.Token,
+	})
 }

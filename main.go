@@ -35,6 +35,7 @@ func main() {
 
 	router := gin.Default()
 	router.Use(middlerware.ErrorMiddleware())
+	// router.Use(middlerware.AuthMiddleware())
 	routes.BookRouter(router, handle)
 	routes.UserRouter(router, userHandler)
 

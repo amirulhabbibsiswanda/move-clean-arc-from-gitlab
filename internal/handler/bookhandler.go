@@ -6,6 +6,7 @@ import (
 	"library-api/interfaces"
 	"library-api/internal/dto"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
@@ -100,7 +101,7 @@ func (h *BookHandler) HandleCreateBook(c *gin.Context) {
 	}
 
 	var response = dto.ResCreateBook{
-		Message: "success create boo",
+		Message: "success create book",
 		Book: dto.ResBook{
 			Id:          result.Id,
 			Title:       result.Title,
@@ -124,7 +125,13 @@ func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 		return
 	}
 	// fmt.Println(reqBody)
-	resBorrowBook, errUsecase := h.Usecase.BorrowBook(reqBody.UserId, reqBody.BookName)
+	id, _ := c.Get("user_id")
+	// fmt.Printf("type id adalah %T \n", id)
+	stringedId := id.(string)
+	// fmt.Printf("type stringed id adalah %T \n", stringedId)
+	userId, _ := strconv.Atoi(stringedId)
+	// fmt.Println(reqBody)
+	resBorrowBook, errUsecase := h.Usecase.BorrowBook(userId, reqBody.BookName)
 	if errUsecase != nil {
 		fmt.Println(errUsecase, "error di handler dari usecase")
 		// c.JSON(http.StatusBadRequest, dto.ResBorrowBook{Message: errUsecase.Error()})
@@ -152,7 +159,13 @@ func (h *BookHandler) HandleBookReturning(c *gin.Context) {
 		return
 	}
 	// fmt.Println(reqBodyReturnBook)
-	res, err := h.Usecase.ReturnBook(reqBodyReturnBook.UserId, reqBodyReturnBook.BookName)
+	id, _ := c.Get("user_id")
+	// fmt.Printf("type id adalah %T \n", id)
+	stringedId := id.(string)
+	// fmt.Printf("type stringed id adalah %T \n", stringedId)
+	userId, _ := strconv.Atoi(stringedId)
+
+	res, err := h.Usecase.ReturnBook(userId, reqBodyReturnBook.BookName)
 	if err != nil {
 		c.Error(err)
 		return

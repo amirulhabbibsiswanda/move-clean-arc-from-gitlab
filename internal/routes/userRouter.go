@@ -12,6 +12,6 @@ func UserRouter(r *gin.Engine, uh *handler.UserHandler) {
 	{
 		userRouter.POST("/register", uh.HandleRegisterUser)
 		userRouter.POST("/login", uh.HandleLoginUser)
-
 	}
+
 }

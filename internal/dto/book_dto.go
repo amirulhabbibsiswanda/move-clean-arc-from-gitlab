@@ -32,7 +32,6 @@ type ResCreateBook struct {
 }
 
 type ReqBorrowBook struct {
-	UserId   int    `json:"user_id"`
 	BookName string `json:"book_name"`
 }
 
