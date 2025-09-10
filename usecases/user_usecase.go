@@ -1,10 +1,10 @@
 package usecases
 
 import (
-	"errors"
 	"fmt"
 	"library-api/entities"
 	"library-api/interfaces"
+	"library-api/internal/apperror"
 	"strconv"
 	"time"
 
@@ -18,6 +18,7 @@ type UserUsecase struct {
 
 func NewUserUsecase(userRepo interfaces.UserRepositoryInterface) *UserUsecase {
 	return &UserUsecase{UserRepository: userRepo}
+
 }
 
 func (uu *UserUsecase) RegisterUser(name, password string) (entities.User, error) {
@@ -38,7 +39,7 @@ func (uu *UserUsecase) RegisterUser(name, password string) (entities.User, error
 	}
 	// _ = byteHashedPassword
 	if checkUser == true {
-		return entities.User{}, errors.New("name already exist")
+		return entities.User{}, apperror.ErrNameAlreadyExists
 	}
 	return uu.UserRepository.InsertUser(name, string(byteHashedPassword))
 

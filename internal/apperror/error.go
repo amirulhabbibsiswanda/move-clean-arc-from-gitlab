@@ -23,4 +23,5 @@ var (
 	ErrInternalServer         = New(500, "an internal server error has occurred")
 	ErrUserDidntBorrowTheBook = New(400, "you did not borrow book with this title")
 	ErrInvalidNameOrPassword  = New(400, "invalid name or password")
+	ErrNameAlreadyExists      = New(400, "name already exists")
 )

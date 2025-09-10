@@ -66,7 +66,10 @@ func (ur *UserRepository) LoginAndCompare(name, password string) (entities.User,
 	if err != nil {
 		// fmt.Println(err)
 		// fmt.Println("masuk sini?======")
-		return entities.User{}, apperror.ErrInvalidNameOrPassword
+		if err == sql.ErrNoRows {
+			return entities.User{}, apperror.ErrInvalidNameOrPassword
+		}
+		return entities.User{}, err
 	}
 	// fmt.Println(findUser, "hasil query row di repo")
 	errCompare := bcrypt.CompareHashAndPassword([]byte(findUser.Password), []byte(password))

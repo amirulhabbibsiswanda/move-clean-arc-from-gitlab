@@ -21,10 +21,12 @@ func NewBookHandler(usecase interfaces.UsecaseInterface) *BookHandler {
 }
 
 func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
+	ctx := c.Request.Context()
+
 	queryTitle := c.Query("title")
 	// fmt.Println(queryTitle, "<<<")
 	if queryTitle != "" {
-		booksEntities, err := h.Usecase.GetAllBooksByTitle(queryTitle)
+		booksEntities, err := h.Usecase.GetAllBooksByTitle(ctx, queryTitle)
 		if err != nil {
 			fmt.Println(err, "error dari usecase")
 			// c.JSON(http.StatusInternalServerError, err)
@@ -50,7 +52,7 @@ func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
 		c.JSON(http.StatusOK, sliceOfBooksDto)
 		return
 	}
-	books, err := h.Usecase.GetAllBooks()
+	books, err := h.Usecase.GetAllBooks(ctx)
 	if err != nil {
 		fmt.Println(err, "error di handler")
 		c.Error(err)
@@ -77,6 +79,7 @@ func (h *BookHandler) HandleGetAllBooks(c *gin.Context) {
 }
 
 func (h *BookHandler) HandleCreateBook(c *gin.Context) {
+	ctx := c.Request.Context()
 	// fmt.Println(c.Request.Body, "<><>")
 	// jsonbyte, _ := io.ReadAll(c.Request.Body)
 	// // fmt.Println(string(jsonbyte), "-----")
@@ -92,7 +95,8 @@ func (h *BookHandler) HandleCreateBook(c *gin.Context) {
 		return
 	}
 	// fmt.Println(*reqBody.Quantity, reqBody.Title, "=<<<=")
-	result, errCreateBook := h.Usecase.CreateBook(reqBody.Title, reqBody.Description, reqBody.Cover, *reqBody.Quantity, reqBody.AuthorId)
+
+	result, errCreateBook := h.Usecase.CreateBook(ctx, reqBody.Title, reqBody.Description, reqBody.Cover, *reqBody.Quantity, reqBody.AuthorId)
 	if errCreateBook != nil {
 		fmt.Println(errCreateBook)
 		// c.JSON(http.StatusBadRequest, response)
@@ -117,6 +121,9 @@ func (h *BookHandler) HandleCreateBook(c *gin.Context) {
 
 func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 	fmt.Println("borrows noch")
+
+	ctx := c.Request.Context()
+
 	// fmt.Print(&c.Request)
 	var reqBody dto.ReqBorrowBook
 	if err := c.ShouldBind(&reqBody); err != nil {
@@ -131,7 +138,7 @@ func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 	// fmt.Printf("type stringed id adalah %T \n", stringedId)
 	userId, _ := strconv.Atoi(stringedId)
 	// fmt.Println(reqBody)
-	resBorrowBook, errUsecase := h.Usecase.BorrowBook(userId, reqBody.BookName)
+	resBorrowBook, errUsecase := h.Usecase.BorrowBook(ctx, userId, reqBody.BookName)
 	if errUsecase != nil {
 		fmt.Println(errUsecase, "error di handler dari usecase")
 		// c.JSON(http.StatusBadRequest, dto.ResBorrowBook{Message: errUsecase.Error()})
@@ -150,6 +157,7 @@ func (h *BookHandler) HandleBorrowBook(c *gin.Context) {
 }
 
 func (h *BookHandler) HandleBookReturning(c *gin.Context) {
+	ctx := c.Request.Context()
 	// fmt.Println("book returning")
 	var reqBodyReturnBook dto.ReqBorrowBook
 	errBindJson := c.ShouldBind(&reqBodyReturnBook)
@@ -165,7 +173,7 @@ func (h *BookHandler) HandleBookReturning(c *gin.Context) {
 	// fmt.Printf("type stringed id adalah %T \n", stringedId)
 	userId, _ := strconv.Atoi(stringedId)
 
-	res, err := h.Usecase.ReturnBook(userId, reqBodyReturnBook.BookName)
+	res, err := h.Usecase.ReturnBook(ctx, userId, reqBodyReturnBook.BookName)
 	if err != nil {
 		c.Error(err)
 		return

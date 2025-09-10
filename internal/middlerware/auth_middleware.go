@@ -27,6 +27,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		stringedToken := strings.Split(authHeader, " ")
 		if stringedToken[0] != "Bearer" {
 			ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "invalid auth method"})
+			// ctx.Error()
 			return
 		}
 
@@ -36,11 +37,14 @@ func AuthMiddleware() gin.HandlerFunc {
 		})
 		// fmt.Println(token.Valid)
 		if errParse != nil {
+
 			fmt.Println(errParse, "<<<< error parse token di auth middleware")
+			fmt.Println(errParse.Error(), "<<<< error string di auth middleware")
 			ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "error parse token"})
 			return
 		}
-
+		timee, _ := claims.GetExpirationTime()
+		fmt.Println(timee, "<<< expire time di auth")
 		// fmt.Println(claims.Subject, claims.ID)
 		ctx.Set("user_id", claims.ID)
 

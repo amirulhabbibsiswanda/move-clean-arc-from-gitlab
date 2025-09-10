@@ -24,8 +24,10 @@ func main() {
 	}
 	//
 	repo := repositroy.NewBookRepository(db)
+	txManager := repositroy.NewTxManagerInterface(db)
+	// txManager := NewManager(db)
 	// usecase := &usecases.Usecase{Repository: repo}
-	usecase := usecases.NewBookUsecase(repo)
+	usecase := usecases.NewBookUsecase(repo, txManager)
 	// handler := &handler.BookHandler{Usecase: usecase}
 	handle := handler.NewBookHandler(usecase)
 
@@ -39,6 +41,8 @@ func main() {
 	routes.BookRouter(router, handle)
 	routes.UserRouter(router, userHandler)
 
+	// x := gin.New()
+	// x.Use()
 	// ginServer := http.Server{}
 	// ginServer.listenAndServe()
 	errRun := router.Run()
