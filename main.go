@@ -22,6 +22,13 @@ func main() {
 		log.Fatal(err)
 		return
 	}
+
+	errInitLogger := pkg.InitZapLogger()
+	if errInitLogger != nil {
+		fmt.Println(" ====== INISIALISASI LOGGER GAGAL")
+		// log.Flags()
+	}
+	defer pkg.Logger.Sync()
 	//
 	repo := repositroy.NewBookRepository(db)
 	txManager := repositroy.NewTxManagerInterface(db)
@@ -36,7 +43,9 @@ func main() {
 	userHandler := handler.NewUserHandler(userUsecase)
 
 	router := gin.Default()
+	router.Use(middlerware.LoggerMiddleware)
 	router.Use(middlerware.ErrorMiddleware())
+	// router.Use(middlerware.TimeoutMiddleware)
 	// router.Use(middlerware.AuthMiddleware())
 	routes.BookRouter(router, handle)
 	routes.UserRouter(router, userHandler)
