@@ -54,6 +54,8 @@ func (uh *UserHandler) HandleLoginUser(c *gin.Context) {
 		return
 	}
 
+	fmt.Println(reqBodyLogin,"nihhh")
+
 	res, err := uh.Usecase.LoginUser(reqBodyLogin.Name, reqBodyLogin.Password)
 	if err != nil {
 		fmt.Println(err, "<<< err dari usecase di handler")

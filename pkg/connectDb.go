@@ -7,7 +7,7 @@ import (
 )
 
 func ConnectDB() (*sql.DB, error) {
-	db, err := sql.Open("pgx", "postgres://scarlet:scarlet@localhost:5432/library_api_db")
+	db, err := sql.Open("pgx", "postgres://scarlet:scarlet@library-postgres:5432/library_api_db")
 	if err != nil {
 		return nil, err
 	}

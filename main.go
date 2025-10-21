@@ -10,11 +10,12 @@ import (
 	"library-api/usecases"
 	"log"
 
+	"github.com/gin-contrib/cors"
+	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	// fmt.Println("sk")
 
 	db, err := pkg.ConnectDB()
 	if err != nil {
@@ -32,10 +33,7 @@ func main() {
 	//
 	repo := repositroy.NewBookRepository(db)
 	txManager := repositroy.NewTxManagerInterface(db)
-	// txManager := NewManager(db)
-	// usecase := &usecases.Usecase{Repository: repo}
 	usecase := usecases.NewBookUsecase(repo, txManager)
-	// handler := &handler.BookHandler{Usecase: usecase}
 	handle := handler.NewBookHandler(usecase)
 
 	userRepo := repositroy.NewUserRepository(db)
@@ -43,8 +41,36 @@ func main() {
 	userHandler := handler.NewUserHandler(userUsecase)
 
 	router := gin.Default()
+	router.Use(cors.Default())
+	// ======================
+	// config := cors.DefaultConfig()
+
+	// // 1. Tentukan origin frontend Anda (tanpa trailing slash lebih aman)
+	// config.AllowOrigins = []string{"http://localhost:5173"}
+
+	// // 2. Izinkan semua method yang akan Anda pakai,
+	// //    TERMASUK 'OPTIONS' untuk preflight request
+	// config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+
+	// // 3. Izinkan header yang dikirim frontend. 'Authorization' pasti akan
+	// //    Anda butuhkan nanti untuk token JWT.
+	// config.AllowHeaders = []string{"Origin", "Content-type", "Authorization"}
+
+	// // 4. Izinkan credentials (penting jika Anda berencana menggunakan cookies/session)
+	// config.AllowCredentials = true
+
+	// // 5. Atur MaxAge
+	// config.MaxAge = 12 * time.Hour
+
+	// // Hapus `AllowOriginFunc` seluruhnya!
+
+	// router.Use(cors.New(config))
+	// // --- AKHIR KONFIGURASI CORS ---
+	// //=====================
+
 	router.Use(middlerware.LoggerMiddleware)
 	router.Use(middlerware.ErrorMiddleware())
+	pprof.Register(router)
 	// router.Use(middlerware.TimeoutMiddleware)
 	// router.Use(middlerware.AuthMiddleware())
 	routes.BookRouter(router, handle)
