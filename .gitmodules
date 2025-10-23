@@ -1,0 +1,3 @@
+[submodule "library-api"]
+	path = library-api
+	url = gitlab@git.garena.com:sea-labs-id/bootcamp/batch-07/shared-projects/library-api.git
