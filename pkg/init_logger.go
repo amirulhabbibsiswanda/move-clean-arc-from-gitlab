@@ -13,20 +13,37 @@ type SugarredLoggerStruct struct {
 }
 
 func InitZapLogger() error {
+	// if Logger != nil {
+	// 	return nil
+	// }
+
+	// // sugarredLogger := zap.S()
+	// options := []zap.Option{}
+	// plainLogger, errCreateLogger := zap.NewProduction(options...)
+	// if errCreateLogger != nil {
+	// 	return errCreateLogger
+	// }
+	// sugarredLogger := plainLogger.Sugar()
+
+	// // sugarredLoggerWithOption := sugarredLogger.WithOptions([]zap.Option{}...)
+	// SetLogger(&SugarredLoggerStruct{logger: sugarredLogger})
+	// return nil
 	if Logger != nil {
 		return nil
 	}
 
-	// sugarredLogger := zap.S()
-	options := []zap.Option{}
-	plainLogger, errCreateLogger := zap.NewProduction(options...)
-	if errCreateLogger != nil {
-		return errCreateLogger
+	config := zap.NewProductionConfig()
+	config.InitialFields = map[string]any{
+		"service_name": "backend",
 	}
-	sugarredLogger := plainLogger.Sugar()
 
-	// sugarredLoggerWithOption := sugarredLogger.WithOptions([]zap.Option{}...)
-	SetLogger(&SugarredLoggerStruct{logger: sugarredLogger})
+	l, err := config.Build()
+	if err != nil {
+		return err
+	}
+	sl := l.Sugar()
+
+	SetLogger(&SugarredLoggerStruct{logger: sl})
 	return nil
 }
 func SetLogger(logger interfaces.LoggerInterface) {

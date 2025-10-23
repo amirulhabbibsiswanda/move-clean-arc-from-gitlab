@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"library-api/internal/handler"
 	"library-api/internal/middlerware"
@@ -9,6 +10,7 @@ import (
 	"library-api/pkg"
 	"library-api/usecases"
 	"log"
+	"os"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-contrib/pprof"
@@ -31,6 +33,18 @@ func main() {
 	}
 	defer pkg.Logger.Sync()
 	//
+	ctx := context.Background()
+	metricsShutdown, err := pkg.InitMetrics(ctx, "backend", "http://otel-collector:4318")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "failed to initialize metrics: %v\n", err)
+		os.Exit(1)
+	}
+	defer func() {
+		if err := metricsShutdown(ctx); err != nil {
+			fmt.Fprintf(os.Stderr, "failed to shutdown metrics: %v\n", err)
+		}
+	}()
+
 	repo := repositroy.NewBookRepository(db)
 	txManager := repositroy.NewTxManagerInterface(db)
 	usecase := usecases.NewBookUsecase(repo, txManager)
@@ -70,7 +84,9 @@ func main() {
 
 	router.Use(middlerware.LoggerMiddleware)
 	router.Use(middlerware.ErrorMiddleware())
+	router.Use(middlerware.MetricsMiddleware())
 	pprof.Register(router)
+
 	// router.Use(middlerware.TimeoutMiddleware)
 	// router.Use(middlerware.AuthMiddleware())
 	routes.BookRouter(router, handle)
